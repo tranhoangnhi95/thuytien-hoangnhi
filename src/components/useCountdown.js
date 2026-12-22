@@ -2,45 +2,44 @@ import { useEffect, useState } from "react";
 
 const TARGET_DATE = new Date("2026-04-12T09:00:00").getTime();
 
+function calculateTimeLeft() {
+  const distance = TARGET_DATE - Date.now();
+
+  if (distance <= 0) {
+    return {
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      isFinished: true,
+    };
+  }
+
+  return {
+    days: Math.floor(distance / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+    minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
+    seconds: Math.floor((distance % (1000 * 60)) / 1000),
+    isFinished: false,
+  };
+}
+
 export default function useCountdown() {
-    const [timeLeft, setTimeLeft] = useState({
-        days: 0,
-        hours: 0,
-        minutes: 0,
-        seconds: 0,
-    });
+  const [state, setState] = useState(calculateTimeLeft);
 
-    const [isFinished, setIsFinished] = useState(false);
-
-    function getTimeRemaining() {
-        const now = new Date().getTime();
-        const distance = TARGET_DATE - now;
-
-        if (distance <= 0) {
-            setIsFinished(true);
-            return {
-                days: 0,
-                hours: 0,
-                minutes: 0,
-                seconds: 0,
-            };
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setState((prev) => {
+        const next = calculateTimeLeft();
+        if (prev.isFinished && next.isFinished) {
+          return prev;
         }
+        return next;
+      });
+    }, 1000);
 
-        return {
-            days: Math.floor(distance / (1000 * 60 * 60 * 24)),
-            hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-            minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
-            seconds: Math.floor((distance % (1000 * 60)) / 1000),
-        };
-    }
+    return () => clearInterval(interval);
+  }, []);
 
-    useEffect(() => {
-        const interval = setInterval(() => {
-            setTimeLeft(getTimeRemaining());
-        }, 1000);
-
-        return () => clearInterval(interval);
-    }, []);
-
-    return { ...timeLeft, isFinished };
+  return state;
 }
