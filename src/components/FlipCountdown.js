@@ -1,44 +1,82 @@
 import React, { useEffect, useState } from "react";
 
-
-export default function FlipCountdown({ days, hours, minutes, seconds, isFinished }) {
-
-    return (
-        <div className="countdown">
-
-            <FlipUnit label="Ngày" value={isFinished ? "Kỷ" : days} isFinished={isFinished}/>
-            <FlipUnit label="Giờ" value={isFinished ? "niệm" : hours} isFinished={isFinished} />
-            <FlipUnit label="Phút" value={isFinished ? "ngày" : minutes} isFinished={isFinished} />
-            <FlipUnit label="Giây" value={isFinished ? "cưới" : seconds} isFinished={isFinished} />
-
-        </div>
-    );
+function formatNumber(value) {
+  return String(value).padStart(2, "0");
 }
 
-function FlipUnit({value, label, isFinished}) {
+export default function FlipCountdown({ days, hours, minutes, seconds, isFinished }) {
+  const units = isFinished
+    ? [
+        { key: "k1", label: "", value: "Kỷ" },
+        { key: "k2", label: "", value: "niệm" },
+        { key: "k3", label: "", value: "ngày" },
+        { key: "k4", label: "", value: "cưới" },
+      ]
+    : [
+        { key: "days", label: "Ngày", value: formatNumber(days) },
+        { key: "hours", label: "Giờ", value: formatNumber(hours) },
+        { key: "minutes", label: "Phút", value: formatNumber(minutes) },
+        { key: "seconds", label: "Giây", value: formatNumber(seconds) },
+      ];
 
-    const [display, setDisplay] = useState(value);
-    const [flip, setFlip] = useState(false);
+  return (
+    <div
+      className={`countdown ${isFinished ? "countdown--finished" : ""}`}
+      role="timer"
+      aria-live="off"
+      aria-label={
+        isFinished
+          ? "Kỷ niệm ngày cưới"
+          : `Còn ${days} ngày ${hours} giờ ${minutes} phút ${seconds} giây`
+      }
+    >
+      {units.map((unit) => (
+        <FlipUnit
+          key={unit.key}
+          label={unit.label}
+          value={unit.value}
+          isFinished={isFinished}
+        />
+      ))}
+    </div>
+  );
+}
 
-    useEffect(() => {
-        if (value !== display) {
-            setFlip(true);
+function FlipUnit({ value, label, isFinished }) {
+  const [display, setDisplay] = useState(value);
+  const [flip, setFlip] = useState(false);
 
-            setTimeout(() => {
-                setDisplay(value);
-                setFlip(false);
-            }, 300);
-        }
-    }, [value]);
+  useEffect(() => {
+    if (value === display) {
+      return undefined;
+    }
 
-    return (
-        <div className="countdown-item">
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-            <div className={`flip-card ${flip ? "flip" : ""}`}>
-                <span className="top">{display}</span>
-            </div>
-            <span className="countdown-label" style={{visibility: isFinished ? "hidden" : true}}  hidden={isFinished}>{label}</span>
+    if (prefersReducedMotion) {
+      setDisplay(value);
+      setFlip(false);
+      return undefined;
+    }
 
-        </div>
-    );
+    setFlip(true);
+    const timer = setTimeout(() => {
+      setDisplay(value);
+      setFlip(false);
+    }, 280);
+
+    return () => clearTimeout(timer);
+  }, [value, display]);
+
+  return (
+    <div className="countdown-item">
+      <div className={`flip-card ${flip ? "flip" : ""} ${isFinished ? "flip-card--word" : ""}`}>
+        <span className="flip-card__value">{display}</span>
+      </div>
+      {!isFinished && <span className="countdown-label">{label}</span>}
+    </div>
+  );
 }

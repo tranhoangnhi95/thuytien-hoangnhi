@@ -1,25 +1,29 @@
 import React from 'react'
-
 import { Helmet } from 'react-helmet'
-
+import { Link } from 'react-router-dom'
 import './not-found.css'
 
-const NotFound = (props) => {
+const NotFound = () => {
   return (
-    <div className="not-found-container1">
+    <main className="not-found-page">
       <Helmet>
-        <title>404 - Not Found</title>
+        <title>404 - Không tìm thấy trang | Hoàng Nhi &amp; Thủy Tiên</title>
       </Helmet>
-      <h3>OOPS! PAGE NOT FOUND</h3>
-      <div className="not-found-container2">
-        <h1 className="not-found-text2">404</h1>
+
+      <div className="not-found-card">
+        <span className="section-eyebrow">Hoàng Nhi &amp; Thủy Tiên</span>
+        <h1 className="not-found-code">404</h1>
+        <hr className="section-title-rule" />
+        <h2 className="not-found-title">Không tìm thấy trang bạn yêu cầu</h2>
+        <p className="not-found-desc">
+          Có thể liên kết đã thay đổi hoặc không còn tồn tại. Mời bạn quay lại
+          trang thiệp cưới chính nhé.
+        </p>
+        <Link to="/" className="btn-cta not-found-home-btn">
+          Quay về trang chủ
+        </Link>
       </div>
-      <div className="not-found-container3">
-        <h2 className="not-found-text3">
-          WE ARE SORRY, BUT THE PAGE YOU REQUESTED WAS NOT FOUND
-        </h2>
-      </div>
-    </div>
+    </main>
   )
 }
 
